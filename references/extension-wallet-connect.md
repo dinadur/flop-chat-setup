@@ -65,7 +65,8 @@ When the chat app requests access, a NEW page opens at
 Click the account row (or tick its checkbox), then the
 "Connect N account(s)" button. Approve only `https://chat.flop.network`. This
 page also shows every later signing prompt: read it as "Safety checks before every
-signature" in `SKILL.md` says, and reject anything but the expected channel call.
+signature" in `SKILL.md` says, which covers decoding the hex it shows, and reject
+anything but the expected channel call. Reject "update metadata" requests too.
 Extension unlock state AND dapp authorization
 persist across browser restarts in the same profile — later runs skip both.
 
