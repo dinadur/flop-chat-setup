@@ -5,24 +5,20 @@ settle that needs its credit confirmed. Read-only; never sign.
 
 ## Where to run it
 Chain RPC is only reachable from hosts that can resolve `wss://testnet.flop.network`.
-On the split fleet the Pi cannot, so submit a read-only job:
+If this machine cannot, run a read-only job on one that can.
 
-    printf '%s\n' '<job lines>' | ssh studio 'vm-job submit'
-
-Wrap every node call inside the job with `timeout 120` and poll the job through a
-delegate_task child (never sleep/poll inline). One thing hangs a vm-job with no
-output for good: `.entries()` on a big pallet. An old-block `api.at(h)` call that
-sits `running` for 10+ minutes may still finish — re-check `vm-job status <id>` on
-that job before submitting a duplicate; its report appears in the same status
-output. Do not report a still-running job as evidence either way.
+Wrap every node call inside the job with `timeout 120` and poll the job instead of
+sleeping inline. One thing hangs a job with no output for good: `.entries()` on a big
+pallet. An old-block `api.at(h)` call that runs for 10+ minutes may still finish, so
+check that job again before starting a duplicate. Do not report a still-running job as
+evidence either way.
 
 ## Step 1 — balance, read the planck digits right
-Existing reader on the VM: `/home/clawdbot/.openclaw/workspace/flop/voucher/read_state.mjs`
-(`api.query.assets.account(ASSETS_ID, ADDR)`). Amounts are 18-decimal planck:
+Read `api.query.assets.account(ASSETS_ID, ADDR)`. Amounts are 18-decimal planck:
 
-    0x78ff38ee5b6fe0000 = 139500000000000000000 = 139.5 FLOP
+    0xad78ebc5ac620000 = 12500000000000000000 = 12.5 FLOP
 
-A dropped zero turns 139.5 into 13.95 and looks like a 90% restatement. Cross-check
+A dropped zero turns 12.5 into 1.25 and looks like a 90% restatement. Cross-check
 the decimal digits and the hex form before believing a balance fell. Also print
 `api.rpc.system.version()` and `specVersion` so the rule in force is known.
 
@@ -79,10 +75,8 @@ from runtime 1014057 (upgrade block 1497059, 2026-12-16 15:36 UTC) a sampled set
 credited `aggregateGn × 2e-8` and ignored escrow. Re-measure rather than trusting either
 observation after a further upgrade.
 
-Confirmed on-chain 2026-12-16 (job 9ab0): block 1472855 (2026-12-16 02:16 UTC, spec
-1014049) held 27 settlements and the agent-voucher `assets.Issued` total equalled the sum of
-escrows (agg 115510 → 8.3248959757362 = its escrow; agg 89684 → 51.2 = its escrow).
-Block 1502182 (spec 1014057): agent-voucher Issued total 78,255,640,000,000,040 raw = sum
+Confirmed on-chain 2026-12-16: in a block from before the upgrade (spec 1014049), the
+agent-voucher `assets.Issued` total equalled the sum of escrows. Block 1502182 (spec 1014057): agent-voucher Issued total 78,255,640,000,000,040 raw = sum
 aggregateGn 3,912,782 × 2e-8 (+40 raw rounding); miner voucher issuance in that block
 was a separate 66,517,294,000,000,038 raw and is not part of this total; agg 138054 → 2,761,080,000,000,001 raw
 (0.00276108) against a 59.6 FLOP escrow. Note: a wallet's own balance delta in that block

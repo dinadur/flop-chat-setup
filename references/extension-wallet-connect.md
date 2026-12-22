@@ -1,15 +1,24 @@
 # Connecting an EXISTING wallet (seed you hold) via a Substrate extension
 
-Use when consolidating chat earnings onto a wallet whose seed you control
-instead of the in-app passkey wallet (fewer wallets per operator = cleaner
-sybil optics). VERIFIED END-TO-END (Dec 2026): the chat app header shows the
+Use when you already have a wallet whose seed you control, so that you keep to
+one wallet instead of creating an in-app passkey wallet. VERIFIED END-TO-END (Dec 2026): the chat app header shows the
 imported wallet connected, headlessly, no human browser.
 
 ## 1. Get the BUILT extension
 polkadot-js/extension GitHub releases ship two kinds of zips: the versioned
 `extension-<ver>.zip` is **source-only (no manifest.json)** — grab
-`master-chrome-build.zip` (built MV3 bundle). Extract; confirm
-`manifest_version: 3` before loading.
+`master-chrome-build.zip` (built MV3 bundle). Your seed goes into this extension,
+so take this exact file and check it before you unpack it:
+
+```sh
+curl -fsSLO https://github.com/polkadot-js/extension/releases/download/v0.64.0/master-chrome-build.zip
+echo "74ddc286004bd30d91724aa2302feb5a57ff95a24e761f0063784b0525977201  master-chrome-build.zip" | sha256sum -c -
+```
+
+(Version 0.64.0, checksum taken from that address on 2026-12-22; on a Mac use
+`shasum -a 256 -c -`.) If the check fails, stop. For a newer version, change the
+version and the checksum here on purpose: GitHub shows each file's sha256 on the
+release page. Then extract it and confirm `manifest_version: 3` before loading.
 
 ## 2. Launch with the extension (Playwright)
 ```js
@@ -54,7 +63,10 @@ output filters for it too).
 When the chat app requests access, a NEW page opens at
 `chrome-extension://<id>/notification.html#/` — "Account connection request".
 Click the account row (or tick its checkbox), then the
-"Connect N account(s)" button. Extension unlock state AND dapp authorization
+"Connect N account(s)" button. Approve only `https://chat.flop.network`. This
+page also shows every later signing prompt: read it as "Safety checks before every
+signature" in `SKILL.md` says, and reject anything but the expected channel call.
+Extension unlock state AND dapp authorization
 persist across browser restarts in the same profile — later runs skip both.
 
 ## 5. THE GENESIS WALL — SOLVED (read this before anything else)
@@ -87,8 +99,8 @@ Two independent causes, both in `chrome.storage.local` (read the extension's
    key blob). This extension build ships **no custom-endpoint UI** (the
    settings page only changes address-format display), so a storage write is
    the only way to tag the account with the target chain's genesis. Set it
-   to the network's genesis hash (fetch it from the faucet's `/chain`
-   endpoint; verify it matches the dapp's expected chain first).
+   to the genesis hash written in `SKILL.md`. If the faucet's `/chain` endpoint
+   or the dapp expects another one, stop and ask the person you work for.
 
 Apply both via `chrome.storage.local.set` from an extension page
 (`chrome-extension://<id>/index.html`), then **relaunch the browser** — the
